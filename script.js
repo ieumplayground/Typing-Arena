@@ -1,464 +1,440 @@
 
-const $ = id => document.getElementById(id);
-
-const elements = {
-  languageOptions: $("languageOptions"),
-  durationOptions: $("durationOptions"),
-  timeLeft: $("timeLeft"),
-  speed: $("speed"),
-  accuracy: $("accuracy"),
-  errors: $("errors"),
-  textDisplay: $("textDisplay"),
-  typingInput: $("typingInput"),
-  typingHint: $("typingHint"),
-  characterCount: $("characterCount"),
-  progressBar: $("progressBar"),
-  gameStatus: $("gameStatus"),
-  startButton: $("startButton"),
-  startButtonText: $("startButtonText"),
-  resetButton: $("resetButton"),
-  bestRecord: $("bestRecord"),
-  resultPanel: $("resultPanel"),
-  finalSpeed: $("finalSpeed"),
-  speedUnit: $("speedUnit"),
-  finalAccuracy: $("finalAccuracy"),
-  finalCharacters: $("finalCharacters"),
-  finalErrors: $("finalErrors"),
-  finalCompletion: $("finalCompletion"),
-  resultMessage: $("resultMessage"),
-  replayButton: $("replayButton")
-};
-
-const sentences = {
-  ko: [
-    "작은 아이디어가 모이면 세상을 바꾸는 커다란 결과물이 만들어진다.",
-    "꾸준히 연습하는 사람은 결국 자신의 한계를 넘어설 수 있다.",
-    "새로운 기술을 배우는 과정은 언제나 흥미롭고 즐거운 모험이다.",
-    "빠르게 가는 것보다 올바른 방향으로 꾸준히 나아가는 것이 중요하다.",
-    "오늘의 작은 도전이 내일의 놀라운 실력으로 이어질 수 있다.",
-    "생각만 하는 것보다 직접 만들어 보는 것이 훨씬 재미있다.",
-    "좋은 프로그램은 복잡한 문제를 단순하고 편리하게 해결해 준다.",
-    "실패는 끝이 아니라 더 나은 방법을 찾는 과정의 일부이다.",
-    "집중력을 발휘하고 키보드 위에서 나만의 기록을 만들어 보자.",
-    "배움에는 끝이 없으며 호기심은 언제나 새로운 가능성을 만든다.",
-    "프로그래밍은 문제를 분석하고 해결하는 창의적인 과정이다.",
-    "세상에 없던 새로운 것을 만드는 일은 정말 멋진 경험이다.",
-    "작은 습관이 모여 커다란 변화를 만들어 낼 수 있다.",
-    "자신의 생각을 코드로 표현하는 능력은 매우 강력하다.",
-    "매일 조금씩 발전하는 것이 결국 가장 빠른 성장 방법이다."
-  ],
-  en: [
-    "Great things are done by a series of small things brought together.",
-    "Practice makes progress, and every attempt makes you better.",
-    "Technology is best when it brings people together.",
-    "The secret of getting ahead is getting started.",
-    "Never stop learning because life never stops teaching.",
-    "Every great developer you know started with a simple idea.",
-    "Small steps every day lead to big changes over time.",
-    "Focus on progress rather than trying to be perfect.",
-    "Create something useful and share it with the world.",
-    "Curiosity is the engine that drives innovation and discovery.",
-    "Good software is built by solving problems one step at a time.",
-    "Every challenge is an opportunity to learn something new.",
-    "The best way to predict the future is to create it.",
-    "Keep exploring and never lose your curiosity about the world.",
-    "Great achievements begin with a single small step."
-  ]
-};
+const $ = (id) => document.getElementById(id);
 
 const state = {
   language: "ko",
   duration: 60,
-  remaining: 60,
   sentence: "",
-  running: false,
+  started: false,
   finished: false,
+  startedAt: 0,
+  deadline: 0,
   timer: null,
-  startedAt: null,
-  totalCharacters: 0,
-  correctCharacters: 0,
-  errors: 0,
-  completedSentences: 0,
-  sentencePool: [],
-  poolIndex: 0
+  baseTyped: 0,
+  baseCorrect: 0,
+  baseErrors: 0
 };
 
-function getRecordKey() {
-  return `typing-arena-best-${state.language}-${state.duration}`;
-}
+const koreanTexts = [
+  "프로그래밍은 단순히 코드를 작성하는 일이 아니다. 문제를 이해하고 해결 방법을 고민하며, 그것을 컴퓨터가 실행할 수 있는 형태로 표현하는 과정이다. 처음에는 작은 오류 하나를 찾는 데에도 많은 시간이 걸릴 수 있지만, 경험이 쌓이면 문제를 더 빠르게 분석하고 해결할 수 있다. 중요한 것은 완벽한 코드를 처음부터 작성하는 것이 아니라, 계속 실험하고 개선하는 태도다.",
+  "인터넷은 전 세계의 컴퓨터와 네트워크를 연결하는 거대한 시스템이다. 우리는 인터넷을 통해 정보를 검색하고, 다른 사람과 소통하고, 다양한 서비스를 이용한다. 하지만 인터넷에 있는 모든 정보가 정확한 것은 아니다. 정보를 사용할 때는 출처를 확인하고 여러 자료를 비교하는 습관이 필요하다. 기술이 발전할수록 정보를 올바르게 판단하는 능력도 중요해진다.",
+  "컴퓨터는 사람이 입력한 명령을 처리하고 그 결과를 출력하는 기계다. CPU는 명령을 실행하고 메모리는 작업에 필요한 데이터를 저장한다. 저장 장치는 파일과 프로그램을 보관하며 운영체제는 하드웨어와 소프트웨어 사이에서 다양한 작업을 관리한다. 각각의 부품은 서로 협력하여 하나의 컴퓨터를 구성한다. 컴퓨터의 구조를 이해하면 프로그램이 동작하는 원리도 더 쉽게 이해할 수 있다.",
+  "좋은 프로젝트를 만들기 위해서는 먼저 해결하려는 문제가 무엇인지 생각해야 한다. 기능을 무작정 추가하기보다는 실제로 필요한 기능부터 구현하는 것이 좋다. 작은 기능을 하나씩 완성하고 테스트하면 오류를 찾기도 쉽다. 사용자가 직접 프로그램을 실행해 보고 불편한 점을 알려 주면 더 나은 결과물을 만들 수 있다. 완성도는 기능의 개수보다 세부적인 부분에서 결정되기도 한다.",
+  "과학은 자연에서 일어나는 현상을 관찰하고 그 원리를 설명하려는 학문이다. 과학자들은 가설을 세우고 실험과 관찰을 통해 그 가설이 맞는지 확인한다. 예상과 다른 결과가 나오더라도 그것은 새로운 사실을 발견할 기회가 될 수 있다. 기존의 생각을 의심하고 증거를 바탕으로 판단하는 태도는 과학뿐 아니라 일상생활에서도 중요하다.",
+  "우주에는 우리가 아직 알지 못하는 수많은 천체와 현상이 존재한다. 별은 내부에서 일어나는 핵융합 반응을 통해 에너지를 방출하며 행성은 별 주위를 공전한다. 은하에는 수많은 별과 가스, 먼지 등이 모여 있다. 천문학자들은 망원경과 탐사선을 이용해 우주의 구조와 역사를 연구한다. 새로운 관측 기술이 발전할수록 인류가 이해하는 우주의 범위도 넓어지고 있다.",
+  "역사는 과거에 일어난 사건을 기록하고 분석하는 학문이다. 단순히 연도와 인물의 이름을 외우는 것만으로는 역사적 사건을 충분히 이해하기 어렵다. 당시 사람들의 상황과 사회 구조, 경제적 조건, 주변 국가와의 관계 등을 함께 살펴보아야 한다. 같은 사건도 관점에 따라 다르게 해석될 수 있기 때문에 다양한 자료를 비교하는 과정이 중요하다.",
+  "소프트웨어를 개발할 때 테스트는 매우 중요한 과정이다. 프로그램이 정상적으로 작동하는 상황뿐 아니라 예상하지 못한 입력이나 예외적인 상황에서도 올바르게 동작하는지 확인해야 한다. 오류를 발견하면 원인을 분석하고 수정한 뒤 다시 테스트한다. 이런 과정을 반복하면 프로그램의 안정성과 신뢰성을 높일 수 있다. 테스트는 개발이 끝난 뒤에만 하는 작업이 아니라 개발 전체에 걸쳐 이루어져야 한다.",
+  "새로운 기술을 배우는 가장 좋은 방법 중 하나는 직접 만들어 보는 것이다. 설명을 읽는 것만으로는 이해하기 어려운 개념도 작은 실습을 진행하면 훨씬 명확해진다. 처음부터 복잡한 결과물을 목표로 삼을 필요는 없다. 간단한 프로그램을 만들고 기능을 하나씩 추가하면서 작동 원리를 확인하면 된다. 실패한 시도 역시 다음 단계로 나아가는 데 도움이 되는 경험이다.",
+  "시간을 효율적으로 사용하려면 해야 할 일을 구체적으로 나누는 것이 좋다. 막연하게 큰 목표만 생각하면 어디서부터 시작해야 할지 결정하기 어렵다. 하지만 목표를 작은 단계로 나누면 지금 해야 할 일이 분명해진다. 모든 일을 한 번에 끝내려고 하기보다는 중요한 작업부터 차근차근 진행하는 편이 효과적이다. 꾸준한 실천은 작은 결과를 모아 큰 성과로 이어지게 한다."
+];
 
-function loadBest() {
-  const record = localStorage.getItem(getRecordKey());
+const englishTexts = [
+  "Programming is not simply the act of writing code. It is a process of understanding problems, designing solutions, and expressing those solutions in a form that a computer can execute. Beginners may spend a long time finding a single mistake, but experience makes it easier to analyze problems and solve them. The most important skill is not writing perfect code immediately. It is the ability to experiment, learn from mistakes, and improve a project step by step.",
+  "The internet connects computers and networks across the world. People use it to search for information, communicate with others, and access countless services. However, not everything published online is accurate or trustworthy. It is important to check where information comes from and compare different sources before accepting a claim. As technology continues to develop, the ability to evaluate information carefully becomes increasingly valuable in everyday life.",
+  "A computer is a machine that processes instructions and produces results. The central processing unit executes instructions, while memory temporarily stores information needed for current tasks. Storage devices keep programs and files for later use. The operating system manages hardware resources and provides an environment in which applications can run. Understanding how these components work together makes it easier to understand what happens when software is executed.",
+  "Building a useful project begins with identifying a problem worth solving. Adding many features does not automatically make a program better. It is often more effective to implement the most important functions first and test them carefully. Small improvements can make a significant difference to the final result. Feedback from people who actually use the software can reveal problems that developers might not notice on their own.",
+  "Science is a way of understanding the natural world through observation, experiments, and evidence. Scientists develop hypotheses and test them to discover whether their explanations match reality. Unexpected results are not necessarily failures because they can lead to new questions and discoveries. Scientific progress depends on curiosity, careful reasoning, and a willingness to change existing ideas when reliable evidence supports a better explanation.",
+  "The universe contains countless objects and phenomena that humans have not fully understood. Stars release energy through nuclear fusion, while planets travel around stars along their orbital paths. Galaxies contain enormous collections of stars, gas, and dust. Astronomers study these objects using telescopes and space missions. As observation technology improves, researchers can explore distant regions of space and learn more about the history of the universe.",
+  "History is the study of events, societies, and people from the past. Memorizing dates and names alone does not provide a complete understanding of historical events. It is also necessary to examine the political, economic, and social conditions of each period. Different sources may describe the same event in different ways, so historians compare evidence and consider multiple perspectives before reaching a conclusion.",
+  "Testing is an essential part of software development. A program should be checked not only under normal conditions but also when users provide unexpected input or unusual situations occur. When a problem is discovered, developers investigate its cause, make a correction, and test the program again. Repeating this process improves reliability and helps prevent similar problems from appearing later. Testing should continue throughout the development process.",
+  "One of the most effective ways to learn a new technology is to build something with it. Reading explanations is useful, but practical experiments often make difficult concepts easier to understand. A beginner does not need to create a complicated application immediately. Starting with a small project and adding features gradually provides opportunities to observe how each part works. Even unsuccessful attempts can become valuable learning experiences.",
+  "Using time effectively begins with turning large goals into smaller tasks. A vague objective can make it difficult to decide what to do first. Breaking it into clear steps makes progress easier to measure and manage. Instead of trying to complete everything at once, it is usually better to focus on the most important task and continue consistently. Small achievements can eventually combine into meaningful results."
+];
 
-  elements.bestRecord.textContent = record
-    ? `${record} ${state.language === "ko" ? "CPM" : "WPM"}`
-    : "기록 없음";
-}
+const textPool = () =>
+  state.language === "ko" ? koreanTexts : englishTexts;
 
-function createSentencePool() {
-  const source = [...sentences[state.language]];
+function shuffle(array) {
+  const result = [...array];
 
-  // 문장이 부족하지 않도록 여러 번 섞어서 준비
-  state.sentencePool = [];
-
-  for (let round = 0; round < 10; round++) {
-    const shuffled = [...source];
-
-    for (let i = shuffled.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
-    }
-
-    state.sentencePool.push(...shuffled);
+  for (let i = result.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [result[i], result[j]] = [result[j], result[i]];
   }
 
-  state.poolIndex = 0;
+  return result;
 }
 
-function getNextSentence() {
-  if (state.poolIndex >= state.sentencePool.length) {
-    createSentencePool();
+let sentenceQueue = [];
+
+function nextSentence() {
+  if (sentenceQueue.length === 0) {
+    sentenceQueue = shuffle(textPool());
   }
 
-  return state.sentencePool[state.poolIndex++];
-}
-
-function setStatus(status) {
-  elements.gameStatus.textContent = status;
-  elements.gameStatus.className = "status";
-
-  if (status === "RUNNING") {
-    elements.gameStatus.classList.add("running");
-  }
-
-  if (status === "FINISHED") {
-    elements.gameStatus.classList.add("finished");
-  }
-}
-
-function setSettingsDisabled(disabled) {
-  document.querySelectorAll(".segmented button").forEach(button => {
-    button.disabled = disabled;
-  });
+  state.sentence = sentenceQueue.pop();
+  $("typingInput").value = "";
+  renderSentence();
+  updateStats();
+  $("typingInput").focus();
 }
 
 function renderSentence() {
-  const typed = elements.typingInput.value;
-  const fragment = document.createDocumentFragment();
+  const display = $("textDisplay");
+  if (!display) return;
 
-  for (let i = 0; i < state.sentence.length; i++) {
+  display.innerHTML = "";
+
+  for (const char of state.sentence) {
     const span = document.createElement("span");
-    const expected = state.sentence[i];
-    const actual = typed[i];
+    span.textContent = char;
+    display.appendChild(span);
+  }
+}
 
-    span.textContent = expected;
+function getCurrentStats() {
+  const typed = $("typingInput").value;
+  let correct = 0;
 
-    if (actual !== undefined) {
-      span.className = actual === expected
-        ? "correct"
-        : "incorrect";
-    } else if (i === typed.length) {
-      span.className = "current";
+  for (let i = 0; i < typed.length; i++) {
+    if (typed[i] === state.sentence[i]) {
+      correct++;
     }
-
-    fragment.appendChild(span);
   }
 
-  elements.textDisplay.replaceChildren(fragment);
+  const typedCount = state.baseTyped + typed.length;
+  const correctCount = state.baseCorrect + correct;
+  const errorCount = state.baseErrors + typed.length - correct;
+
+  return {
+    typedCount,
+    correctCount,
+    errorCount
+  };
+}
+
+function getElapsedSeconds() {
+  if (!state.started) return 0;
+
+  return Math.min(
+    state.duration,
+    (Date.now() - state.startedAt) / 1000
+  );
 }
 
 function updateStats() {
-  const elapsed = state.duration - state.remaining;
+  const stats = getCurrentStats();
+  const elapsed = getElapsedSeconds();
 
-  const speed = elapsed > 0
-    ? Math.round(
-        state.correctCharacters / elapsed * 60 /
-        (state.language === "en" ? 5 : 1)
-      )
-    : 0;
-
-  const accuracy = state.totalCharacters > 0
-    ? Math.round(
-        state.correctCharacters / state.totalCharacters * 100
-      )
+  const accuracy = stats.typedCount > 0
+    ? (stats.correctCount / stats.typedCount) * 100
     : 100;
 
-  elements.speed.textContent = speed;
-  elements.accuracy.innerHTML = `${accuracy}<span>%</span>`;
-  elements.errors.textContent = state.errors;
+  const cpm = elapsed > 0
+    ? stats.correctCount / elapsed * 60
+    : 0;
 
-  elements.characterCount.textContent =
-    `${state.totalCharacters} 글자 입력`;
+  const speed = state.language === "en"
+    ? cpm / 5
+    : cpm;
 
-  const progress = (elapsed / state.duration) * 100;
-  elements.progressBar.style.width = `${progress}%`;
+  if ($("speed")) {
+    $("speed").textContent = Math.round(speed);
+  }
+
+  if ($("accuracy")) {
+    $("accuracy").textContent = `${accuracy.toFixed(1)}%`;
+  }
+
+  if ($("errors")) {
+    $("errors").textContent = stats.errorCount;
+  }
+
+  if ($("characterCount")) {
+    $("characterCount").textContent =
+      `${stats.typedCount}자`;
+  }
+
+  if ($("progressBar")) {
+    const progress = state.started
+      ? Math.min(100, elapsed / state.duration * 100)
+      : 0;
+
+    $("progressBar").style.width = `${progress}%`;
+  }
+
+  return {
+    ...stats,
+    accuracy,
+    speed
+  };
 }
 
 function updateTimer() {
-  elements.timeLeft.innerHTML = `${state.remaining}<span>s</span>`;
+  if (!state.started || state.finished) return;
+
+  const remaining = Math.max(
+    0,
+    (state.deadline - Date.now()) / 1000
+  );
+
+  if ($("timeLeft")) {
+    $("timeLeft").textContent = Math.ceil(remaining);
+  }
+
+  updateStats();
+
+  if (remaining <= 0) {
+    finishGame();
+  }
 }
 
-function updateDisplay() {
-  renderSentence();
+function commitCurrentSentence() {
+  const typed = $("typingInput").value;
+  let correct = 0;
+
+  for (let i = 0; i < typed.length; i++) {
+    if (typed[i] === state.sentence[i]) {
+      correct++;
+    }
+  }
+
+  state.baseTyped += typed.length;
+  state.baseCorrect += correct;
+  state.baseErrors += typed.length - correct;
+}
+
+function onTyping() {
+  if (!state.started || state.finished) return;
+
+  const typed = $("typingInput").value;
+
+  // 문장 길이만큼 입력하면 오타가 있어도 다음 문장으로 이동
+  if (typed.length >= state.sentence.length) {
+    commitCurrentSentence();
+    nextSentence();
+    return;
+  }
+
+  // 현재 입력 중인 글자 색상 표시
+  const spans = $("textDisplay").children;
+
+  for (let i = 0; i < spans.length; i++) {
+    spans[i].className = "";
+
+    if (i < typed.length) {
+      spans[i].classList.add(
+        typed[i] === state.sentence[i]
+          ? "correct"
+          : "incorrect"
+      );
+    } else if (i === typed.length) {
+      spans[i].classList.add("current");
+    }
+  }
+
   updateStats();
+}
+
+function startGame() {
+  if (state.started && !state.finished) return;
+
+  state.started = true;
+  state.finished = false;
+  state.startedAt = Date.now();
+  state.deadline = state.startedAt + state.duration * 1000;
+
+  state.baseTyped = 0;
+  state.baseCorrect = 0;
+  state.baseErrors = 0;
+
+  sentenceQueue = shuffle(textPool());
+
+  $("resultPanel").hidden = true;
+  $("typingInput").disabled = false;
+  $("typingInput").value = "";
+
+  if ($("gameStatus")) {
+    $("gameStatus").textContent = "진행 중";
+  }
+
+  if ($("startButtonText")) {
+    $("startButtonText").textContent = "진행 중";
+  }
+
+  nextSentence();
+  $("typingInput").focus();
+
+  clearInterval(state.timer);
+  state.timer = setInterval(updateTimer, 100);
+}
+
+function finishGame() {
+  if (state.finished) return;
+
+  state.finished = true;
+  state.started = false;
+
+  clearInterval(state.timer);
+
+  // 마지막 문장의 미완성 입력도 결과에 포함
+  commitCurrentSentence();
+
+  $("typingInput").disabled = true;
+
+  const result = updateStats();
+
+  if ($("timeLeft")) {
+    $("timeLeft").textContent = "0";
+  }
+
+  if ($("gameStatus")) {
+    $("gameStatus").textContent = "완료";
+  }
+
+  if ($("startButtonText")) {
+    $("startButtonText").textContent = "다시 시작";
+  }
+
+  $("finalSpeed").textContent = Math.round(result.speed);
+  $("speedUnit").textContent =
+    state.language === "en" ? "WPM" : "CPM";
+
+  $("finalAccuracy").textContent =
+    `${result.accuracy.toFixed(1)}%`;
+
+  $("finalCharacters").textContent = result.typedCount;
+  $("finalErrors").textContent = result.errorCount;
+
+  if ($("finalCompletion")) {
+    $("finalCompletion").textContent =
+      `${result.correctCount}자`;
+  }
+
+  if ($("resultMessage")) {
+    $("resultMessage").textContent =
+      result.accuracy >= 98
+        ? "정확도가 정말 높아!"
+        : result.accuracy >= 90
+          ? "좋은 결과야! 조금만 더 연습해 보자."
+          : "계속 연습하면 더 좋아질 거야!";
+  }
+
+  $("resultPanel").hidden = false;
+
+  saveBestRecord(result.speed);
+}
+
+function saveBestRecord(speed) {
+  const key = `typing-arena-best-${state.language}`;
+  const previous = Number(localStorage.getItem(key) || 0);
+  const best = Math.max(previous, Math.round(speed));
+
+  localStorage.setItem(key, best);
+
+  if ($("bestRecord")) {
+    $("bestRecord").textContent = best;
+  }
+}
+
+function loadBestRecord() {
+  const key = `typing-arena-best-${state.language}`;
+  const best = Number(localStorage.getItem(key) || 0);
+
+  if ($("bestRecord")) {
+    $("bestRecord").textContent = best;
+  }
 }
 
 function resetGame() {
   clearInterval(state.timer);
 
-  state.running = false;
+  state.started = false;
   state.finished = false;
-  state.remaining = state.duration;
-  state.totalCharacters = 0;
-  state.correctCharacters = 0;
-  state.errors = 0;
-  state.completedSentences = 0;
-  state.startedAt = null;
+  state.baseTyped = 0;
+  state.baseCorrect = 0;
+  state.baseErrors = 0;
 
-  createSentencePool();
-  state.sentence = getNextSentence();
+  $("typingInput").disabled = true;
+  $("typingInput").value = "";
 
-  elements.typingInput.value = "";
-  elements.typingInput.disabled = true;
-
-  elements.resultPanel.hidden = true;
-  elements.typingHint.textContent = "경기 시작 버튼을 눌러 시작해.";
-  elements.startButtonText.textContent = "경기 시작";
-
-  setStatus("READY");
-  setSettingsDisabled(false);
-
-  updateDisplay();
-  updateTimer();
-  loadBest();
-}
-
-function startGame() {
-  if (state.running) return;
-
-  if (state.finished) {
-    resetGame();
+  if ($("timeLeft")) {
+    $("timeLeft").textContent = state.duration;
   }
 
-  state.running = true;
-  state.startedAt = Date.now();
-
-  elements.typingInput.disabled = false;
-  elements.typingInput.focus();
-
-  elements.typingHint.textContent = "제한 시간 안에 최대한 정확하게 입력해!";
-  elements.startButtonText.textContent = "진행 중...";
-
-  setStatus("RUNNING");
-  setSettingsDisabled(true);
-
-  state.timer = setInterval(() => {
-    const elapsed = Math.floor(
-      (Date.now() - state.startedAt) / 1000
-    );
-
-    state.remaining = Math.max(0, state.duration - elapsed);
-
-    updateTimer();
-    updateStats();
-
-    if (state.remaining <= 0) {
-      finishGame();
-    }
-  }, 100);
-}
-
-function nextSentence() {
-  state.completedSentences++;
-  state.sentence = getNextSentence();
-
-  elements.typingInput.value = "";
-
-  renderSentence();
-
-  elements.typingHint.textContent =
-    `다음 문장! 완료한 문장 ${state.completedSentences}개`;
-}
-
-function onTyping() {
-  if (!state.running) return;
-
-  const input = elements.typingInput.value;
-
-  // 현재 문장보다 길게 입력하지 않도록 제한
-  if (input.length > state.sentence.length) {
-    elements.typingInput.value =
-      input.slice(0, state.sentence.length);
+  if ($("gameStatus")) {
+    $("gameStatus").textContent = "대기 중";
   }
 
-  const typed = elements.typingInput.value;
-
-  // 현재 입력 내용 기준으로 전체 통계 계산
-  state.totalCharacters = state.completedCharacterCount +
-    typed.length;
-
-  let correct = 0;
-  let errors = 0;
-
-  for (let i = 0; i < typed.length; i++) {
-    if (typed[i] === state.sentence[i]) {
-      correct++;
-    } else {
-      errors++;
-    }
+  if ($("startButtonText")) {
+    $("startButtonText").textContent = "시작하기";
   }
 
-  state.correctCharacters =
-    state.completedCorrectCount + correct;
+  $("resultPanel").hidden = true;
 
-  state.errors =
-    state.completedErrorCount + errors;
+  sentenceQueue = shuffle(textPool());
+  nextSentence();
 
-  renderSentence();
-  updateStats();
+  if ($("speed")) $("speed").textContent = "0";
+  if ($("accuracy")) $("accuracy").textContent = "100%";
+  if ($("errors")) $("errors").textContent = "0";
+  if ($("characterCount")) $("characterCount").textContent = "0자";
+  if ($("progressBar")) $("progressBar").style.width = "0%";
 
-  // 문장 전체를 정확하게 입력하면 다음 문장으로 이동
-  if (typed === state.sentence) {
-    state.completedCharacterCount += typed.length;
-    state.completedCorrectCount += typed.length;
-    nextSentence();
-  }
+  loadBestRecord();
 }
 
-function finishGame() {
-  if (!state.running) return;
+function setupOptions() {
+  document
+    .querySelectorAll("#languageOptions button")
+    .forEach((button) => {
+      button.addEventListener("click", () => {
+        if (state.started) return;
 
-  clearInterval(state.timer);
+        const value =
+          button.dataset.language ||
+          button.dataset.value;
 
-  state.running = false;
-  state.finished = true;
-  state.remaining = 0;
+        if (!value) return;
 
-  elements.typingInput.disabled = true;
-  elements.startButtonText.textContent = "경기 완료";
-  elements.typingHint.textContent = "경기가 종료됐어.";
+        state.language = value;
 
-  setStatus("FINISHED");
-  setSettingsDisabled(false);
+        document
+          .querySelectorAll("#languageOptions button")
+          .forEach((item) => item.classList.remove("active"));
 
-  updateTimer();
-  updateStats();
-  showResults();
-}
+        button.classList.add("active");
 
-function showResults() {
-  const elapsed = state.duration;
-
-  const speed = Math.round(
-    state.correctCharacters / elapsed * 60 /
-    (state.language === "en" ? 5 : 1)
-  );
-
-  const accuracy = state.totalCharacters > 0
-    ? Math.round(
-        state.correctCharacters / state.totalCharacters * 100
-      )
-    : 100;
-
-  const completion = state.totalCharacters > 0
-    ? Math.round(
-        state.completedSentences /
-        Math.max(1, state.completedSentences + 1) * 100
-      )
-    : 0;
-
-  elements.finalSpeed.textContent = speed;
-  elements.speedUnit.textContent =
-    state.language === "ko" ? "CPM" : "WPM";
-
-  elements.finalAccuracy.textContent = `${accuracy}%`;
-  elements.finalCharacters.textContent = state.totalCharacters;
-  elements.finalErrors.textContent = state.errors;
-  elements.finalCompletion.textContent = `${completion}%`;
-
-  const key = getRecordKey();
-  const oldRecord = Number(localStorage.getItem(key) || 0);
-
-  if (speed > oldRecord) {
-    localStorage.setItem(key, speed);
-    elements.resultMessage.textContent =
-      "🎉 새로운 개인 최고 기록이야!";
-  } else if (accuracy >= 95) {
-    elements.resultMessage.textContent =
-      "정확도가 훌륭해! 다음에는 속도도 높여 보자.";
-  } else {
-    elements.resultMessage.textContent =
-      "좋은 도전이었어. 다시 도전해서 기록을 갱신해 봐!";
-  }
-
-  loadBest();
-  elements.resultPanel.hidden = false;
-
-  elements.resultPanel.scrollIntoView({
-    behavior: "smooth",
-    block: "center"
-  });
-}
-
-function selectOption(container, callback) {
-  container.querySelectorAll("button").forEach(button => {
-    button.addEventListener("click", () => {
-      if (state.running) return;
-
-      container.querySelectorAll("button").forEach(item => {
-        item.classList.remove("active");
+        resetGame();
       });
-
-      button.classList.add("active");
-      callback(button.dataset.value);
     });
-  });
+
+  document
+    .querySelectorAll("#durationOptions button")
+    .forEach((button) => {
+      button.addEventListener("click", () => {
+        if (state.started) return;
+
+        const value = Number(
+          button.dataset.duration ||
+          button.dataset.value
+        );
+
+        if (![15, 30, 60, 120].includes(value)) return;
+
+        state.duration = value;
+
+        document
+          .querySelectorAll("#durationOptions button")
+          .forEach((item) => item.classList.remove("active"));
+
+        button.classList.add("active");
+
+        resetGame();
+      });
+    });
 }
 
-// 누적 통계
-state.completedCharacterCount = 0;
-state.completedCorrectCount = 0;
-state.completedErrorCount = 0;
+function initialize() {
+  $("typingInput").disabled = true;
 
-// 기존 onTyping의 누적 통계값을 포함하도록 초기화
-const originalResetGame = resetGame;
+  $("typingInput").addEventListener("input", onTyping);
+  $("startButton").addEventListener("click", startGame);
+  $("resetButton").addEventListener("click", resetGame);
+  $("replayButton").addEventListener("click", startGame);
 
-resetGame = function () {
-  state.completedCharacterCount = 0;
-  state.completedCorrectCount = 0;
-  state.completedErrorCount = 0;
-  originalResetGame();
-};
-
-selectOption(elements.languageOptions, value => {
-  state.language = value;
+  setupOptions();
   resetGame();
-});
+}
 
-selectOption(elements.durationOptions, value => {
-  state.duration = Number(value);
-  resetGame();
-});
-
-elements.startButton.addEventListener("click", startGame);
-elements.resetButton.addEventListener("click", resetGame);
-
-elements.replayButton.addEventListener("click", () => {
-  resetGame();
-  startGame();
-});
-
-elements.typingInput.addEventListener("input", onTyping);
-
-elements.typingInput.addEventListener("paste", event => {
-  event.preventDefault();
-});
-
-elements.typingInput.addEventListener("keydown", event => {
-  if (event.key === "Tab") {
-    event.preventDefault();
-  }
-});
-
-// 최초 실행
-resetGame();
+document.addEventListener("DOMContentLoaded", initialize);
