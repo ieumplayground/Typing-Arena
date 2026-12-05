@@ -5,142 +5,252 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#10111b">
-  <title>Typing Arena</title>
+  <meta name="description" content="Typing Arena - 나의 타자 속도와 정확도를 측정해 보세요.">
+  <title>Typing Arena | IEUM Playground</title>
   <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
   <div class="app">
-    <header class="topbar">
-      <a class="brand" href="./">
-        <span class="brand-icon">T</span>
-        <span>TYPING <b>ARENA</b></span>
+
+    <header class="header">
+      <a class="logo" href="./">
+        <span class="logo-icon">T</span>
+        <span>Typing Arena</span>
       </a>
-      <div class="top-right">
-        <span class="live-dot"></span>
-        PRACTICE MODE
-      </div>
+
+      <span class="brand">IEUM PLAYGROUND</span>
     </header>
 
     <main>
       <section class="hero">
-        <div class="eyebrow">FOCUS. TYPE. WIN.</div>
-        <h1>손끝으로 증명해.<br><span>당신의 속도.</span></h1>
-        <p>집중력을 발휘하고, 기록을 갱신해 봐.</p>
+        <div class="eyebrow">TYPE FASTER. THINK BETTER.</div>
+        <h1>타자 실력을<br><span>시험해 보자.</span></h1>
+        <p>얼마나 빠르고 정확하게 입력할 수 있을까?</p>
       </section>
 
-      <section class="settings panel">
+      <section class="settings card">
+
         <div class="setting-group">
-          <span class="setting-label">LANGUAGE</span>
-          <div class="segmented" id="durationOptions">
-            <button data-value="15">15초</button>
-            <button data-value="30">30초</button>
-            <button class="active" data-value="60">60초</button>
-            <button data-value="120">120초</button>
+          <div class="setting-title">언어 선택</div>
+
+          <div class="options" id="languageOptions">
+            <button
+              type="button"
+              data-language="ko"
+              class="active"
+            >
+              한국어
+            </button>
+
+            <button
+              type="button"
+              data-language="en"
+            >
+              English
+            </button>
           </div>
         </div>
 
         <div class="setting-group">
-          <span class="setting-label">DURATION</span>
-          <div id="durationOptions" class="segmented">
-            <button data-duration="30" class="active">30초</button>
-            <button data-duration="60">1분</button>
-            <button data-duration="0">무제한</button>
+          <div class="setting-title">시간 선택</div>
+
+          <div class="options" id="durationOptions">
+            <button
+              type="button"
+              data-duration="30"
+              class="active"
+            >
+              30초
+            </button>
+
+            <button
+              type="button"
+              data-duration="60"
+            >
+              1분
+            </button>
+
+            <button
+              type="button"
+              data-duration="0"
+            >
+              무제한
+            </button>
           </div>
         </div>
+
       </section>
 
-      <section class="stats">
-        <div class="stat-card">
-          <span>TIME LEFT</span>
-          <strong id="timeLeft">30<span>s</span></strong>
+      <section class="stats-grid">
+
+        <div class="stat-card card">
+          <div class="stat-label">타자 속도</div>
+          <div class="stat-value">
+            <span id="speed">0</span>
+            <small id="speedUnit">CPM</small>
+          </div>
         </div>
-        <div class="stat-card">
-          <span>WPM / CPM</span>
-          <strong id="speed">0</strong>
+
+        <div class="stat-card card">
+          <div class="stat-label">정확도</div>
+          <div class="stat-value">
+            <span id="accuracy">100%</span>
+          </div>
         </div>
-        <div class="stat-card">
-          <span>ACCURACY</span>
-          <strong id="accuracy">100<span>%</span></strong>
+
+        <div class="stat-card card">
+          <div class="stat-label">오타</div>
+          <div class="stat-value">
+            <span id="errors">0</span>
+          </div>
         </div>
-        <div class="stat-card">
-          <span>ERRORS</span>
-          <strong id="errors">0</strong>
+
+        <div class="stat-card card">
+          <div class="stat-label">입력 글자</div>
+          <div class="stat-value">
+            <span id="characterCount">0자</span>
+          </div>
         </div>
+
       </section>
 
-      <section class="typing-panel panel">
-        <div class="typing-heading">
+      <section class="typing-card card">
+
+        <div class="typing-header">
           <div>
-            <div class="step-label">THE CHALLENGE</div>
-            <h2>문장을 입력해 봐.</h2>
+            <div class="section-title">Typing Test</div>
+            <div class="game-status" id="gameStatus">
+              대기 중
+            </div>
           </div>
-          <span class="status" id="gameStatus">READY</span>
+
+          <div class="timer">
+            <span class="timer-label">남은 시간</span>
+            <strong id="timeLeft">30</strong>
+            <span class="timer-unit">초</span>
+          </div>
         </div>
 
         <div class="progress-track">
-          <div id="progressBar"></div>
+          <div
+            class="progress-bar"
+            id="progressBar"
+          ></div>
         </div>
 
-        <div class="text-display" id="textDisplay"></div>
+        <div class="text-display" id="textDisplay">
+          시작 버튼을 누르면 문장이 표시됩니다.
+        </div>
 
         <textarea
           id="typingInput"
-          placeholder="여기를 클릭하고 입력을 시작해..."
-          spellcheck="false"
+          class="typing-input"
+          placeholder="여기에 문장을 입력하세요..."
           autocomplete="off"
           autocapitalize="off"
+          spellcheck="false"
           disabled
         ></textarea>
 
-        <div class="typing-footer">
-          <span id="typingHint">START 버튼을 눌러 시작해.</span>
-          <span id="characterCount">0 / 0</span>
+        <div class="typing-actions">
+          <button
+            type="button"
+            class="primary-button"
+            id="startButton"
+          >
+            <span id="startButtonText">시작하기</span>
+          </button>
+
+          <button
+            type="button"
+            class="secondary-button"
+            id="resetButton"
+          >
+            초기화
+          </button>
         </div>
 
-        <div class="controls">
-          <button class="button button-primary" id="startButton">
-            <span id="startButtonText">경기 시작</span>
-            <span>↗</span>
-          </button>
-          <button class="button button-secondary" id="resetButton">
-            다시 시작
-          </button>
+        <div class="typing-hint">
+          문장의 글자 수만큼 입력하면 다음 문장으로 넘어갑니다.
+          오타가 있어도 계속 진행할 수 있습니다.
         </div>
+
       </section>
 
-      <section class="best-record panel">
-        <div class="record-icon">🏆</div>
-        <div>
-          <span class="record-label">PERSONAL BEST</span>
-          <strong id="bestRecord">기록 없음</strong>
+      <section
+        class="result-card card"
+        id="resultPanel"
+        hidden
+      >
+        <div class="result-heading">
+          <div class="eyebrow">TEST COMPLETED</div>
+          <h2>테스트 완료!</h2>
+          <p id="resultMessage">
+            결과를 확인해 보세요.
+          </p>
         </div>
-        <span class="record-caption">이 기기에서 저장</span>
-      </section>
 
-      <section class="result-panel panel" id="resultPanel" hidden>
-        <div class="result-eyebrow">ARENA RESULT</div>
-        <h2>경기 종료!</h2>
-        <div class="final-speed">
-          <strong id="finalSpeed">0</strong>
-          <span id="speedUnit">CPM</span>
+        <div class="result-main">
+          <div class="result-speed">
+            <strong id="finalSpeed">0</strong>
+            <span id="speedUnit">CPM</span>
+          </div>
+
+          <div class="result-grid">
+
+            <div class="result-item">
+              <span>정확도</span>
+              <strong id="finalAccuracy">100%</strong>
+            </div>
+
+            <div class="result-item">
+              <span>입력 글자</span>
+              <strong id="finalCharacters">0</strong>
+            </div>
+
+            <div class="result-item">
+              <span>오타</span>
+              <strong id="finalErrors">0</strong>
+            </div>
+
+            <div class="result-item">
+              <span>정확히 입력한 글자</span>
+              <strong id="finalCompletion">0자</strong>
+            </div>
+
+          </div>
         </div>
-        <div class="result-grid">
-          <div><span>정확도</span><strong id="finalAccuracy">100%</strong></div>
-          <div><span>입력 글자</span><strong id="finalCharacters">0</strong></div>
-          <div><span>오타</span><strong id="finalErrors">0</strong></div>
-          <div><span>완료율</span><strong id="finalCompletion">0%</strong></div>
+
+        <div class="best-record">
+          <span>최고 기록</span>
+          <strong id="bestRecord">0</strong>
         </div>
-        <p id="resultMessage"></p>
-        <button class="button button-primary" id="replayButton">
-          다시 도전하기 ↗
+
+        <button
+          type="button"
+          class="primary-button replay-button"
+          id="replayButton"
+        >
+          다시 도전하기
         </button>
       </section>
+
+      <section class="record-card card">
+        <div class="record-title">PERSONAL RECORD</div>
+        <div class="record-content">
+          <span>나의 최고 기록</span>
+          <strong id="bestRecord">0</strong>
+        </div>
+      </section>
+
     </main>
 
     <footer>
-      <span>IEUM Playground</span>
-      <span>Practice makes progress.</span>
+      <div>IEUM PLAYGROUND</div>
+      <p>Ideas connect to results.</p>
     </footer>
+
   </div>
 
   <script src="script.js"></script>
