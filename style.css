@@ -3,16 +3,15 @@
 
 :root {
   --bg: #0b0c14;
-  --surface: #131522;
-  --surface-light: #191c2d;
-  --border: #292d42;
-  --text: #f4f5ff;
+  --card: #141625;
+  --card-light: #1b1e30;
+  --border: #292d43;
+  --text: #f5f5ff;
   --muted: #858ba5;
-  --accent: #a78bfa;
-  --accent-light: #c4b5fd;
+  --purple: #a78bfa;
+  --purple-light: #c4b5fd;
   --green: #6ee7b7;
   --red: #fb7185;
-  --radius: 20px;
 }
 
 * {
@@ -24,7 +23,7 @@
 body {
   min-height: 100vh;
   background:
-    radial-gradient(ellipse at 50% -15%, #29204c 0%, transparent 48%),
+    radial-gradient(ellipse at 50% 0%, #282047 0%, transparent 45%),
     var(--bg);
   color: var(--text);
   font-family: 'Inter', 'Noto Sans KR', sans-serif;
@@ -66,13 +65,14 @@ button {
 }
 
 .logo-icon {
+  width: 38px;
+  height: 38px;
   display: grid;
   place-items: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 11px;
-  color: #fff;
+  border-radius: 12px;
   background: linear-gradient(135deg, #8b5cf6, #c084fc);
+  color: white;
+  font-size: 19px;
   font-weight: 900;
 }
 
@@ -91,7 +91,7 @@ button {
 }
 
 .eyebrow {
-  color: var(--accent-light);
+  color: var(--purple-light);
   font-size: 11px;
   font-weight: 800;
   letter-spacing: 3px;
@@ -106,7 +106,7 @@ button {
 }
 
 .hero h1 span {
-  color: var(--accent-light);
+  color: var(--purple-light);
 }
 
 .hero p {
@@ -115,13 +115,13 @@ button {
   font-size: 14px;
 }
 
-/* COMMON CARD */
+/* CARDS */
 
 .card {
-  background: rgba(19, 21, 34, .88);
+  background: rgba(20, 22, 37, .9);
   border: 1px solid var(--border);
-  border-radius: var(--radius);
-  box-shadow: 0 15px 45px rgba(0,0,0,.12);
+  border-radius: 20px;
+  box-shadow: 0 15px 45px rgba(0,0,0,.15);
 }
 
 /* SETTINGS */
@@ -151,23 +151,22 @@ button {
   padding: 10px 17px;
   border: 1px solid var(--border);
   border-radius: 10px;
+  background: var(--card-light);
   color: #b9bdd0;
-  background: var(--surface-light);
   font-size: 13px;
   font-weight: 700;
   transition: .2s;
 }
 
 .options button:hover {
-  border-color: var(--accent);
+  border-color: var(--purple);
   color: white;
 }
 
 .options button.active {
-  border-color: var(--accent);
-  color: white;
+  border-color: var(--purple);
   background: rgba(167,139,250,.17);
-  box-shadow: 0 0 18px rgba(167,139,250,.08);
+  color: white;
 }
 
 /* STATS */
@@ -203,10 +202,9 @@ button {
   color: var(--muted);
   font-size: 11px;
   font-weight: 600;
-  letter-spacing: 0;
 }
 
-/* TYPING AREA */
+/* TYPING */
 
 .typing-card {
   margin-top: 18px;
@@ -237,21 +235,17 @@ button {
   gap: 7px;
 }
 
-.timer-label {
+.timer-label,
+.timer-unit {
   color: var(--muted);
   font-size: 12px;
 }
 
 .timer strong {
-  color: var(--accent-light);
+  color: var(--purple-light);
   font-size: 30px;
   font-weight: 900;
   font-variant-numeric: tabular-nums;
-}
-
-.timer-unit {
-  color: var(--muted);
-  font-size: 12px;
 }
 
 .progress-track {
@@ -302,7 +296,7 @@ button {
 }
 
 .text-display .current {
-  border-bottom: 2px solid var(--accent);
+  border-bottom: 2px solid var(--purple);
 }
 
 .typing-input {
@@ -319,7 +313,7 @@ button {
   color: var(--text);
   font-size: 15px;
   line-height: 1.8;
-  transition: border .2s, box-shadow .2s;
+  transition: .2s;
 }
 
 .typing-input::placeholder {
@@ -327,7 +321,7 @@ button {
 }
 
 .typing-input:focus {
-  border-color: var(--accent);
+  border-color: var(--purple);
   box-shadow: 0 0 0 3px rgba(167,139,250,.1);
 }
 
@@ -354,8 +348,8 @@ button {
 
 .primary-button {
   border: 1px solid transparent;
-  color: white;
   background: linear-gradient(135deg, #8b5cf6, #a78bfa);
+  color: white;
   box-shadow: 0 6px 20px rgba(139,92,246,.2);
 }
 
@@ -366,8 +360,8 @@ button {
 
 .secondary-button {
   border: 1px solid var(--border);
+  background: var(--card-light);
   color: #c1c5d8;
-  background: var(--surface-light);
 }
 
 .secondary-button:hover {
@@ -381,7 +375,7 @@ button {
   font-size: 11px;
 }
 
-/* RESULT */
+/* RESULTS */
 
 .result-card {
   margin-top: 18px;
@@ -415,7 +409,7 @@ button {
 }
 
 .result-speed strong {
-  color: var(--accent-light);
+  color: var(--purple-light);
   font-size: 58px;
   font-weight: 900;
 }
@@ -448,32 +442,12 @@ button {
   font-size: 18px;
 }
 
-.best-record {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-top: 20px;
-  padding: 15px 18px;
-  border-radius: 12px;
-  background: var(--surface-light);
-}
-
-.best-record span {
-  color: var(--muted);
-  font-size: 12px;
-}
-
-.best-record strong {
-  color: var(--green);
-  font-size: 20px;
-}
-
 .replay-button {
   width: 100%;
   margin-top: 18px;
 }
 
-/* PERSONAL RECORD */
+/* RECORD */
 
 .record-card {
   margin-top: 18px;
