@@ -3,12 +3,12 @@ const $ = (id) => document.getElementById(id);
 
 const state = {
   language: "ko",
-  duration: 60,
+  duration: 30,
   sentence: "",
   started: false,
   finished: false,
   startedAt: 0,
-  deadline: 0,
+  deadline: Infinity,
   timer: null,
   baseTyped: 0,
   baseCorrect: 0,
@@ -63,6 +63,7 @@ function nextSentence() {
   }
 
   state.sentence = sentenceQueue.pop();
+
   $("typingInput").value = "";
   renderSentence();
   updateStats();
@@ -104,12 +105,9 @@ function getCurrentStats() {
 }
 
 function getElapsedSeconds() {
-  if (!state.started) return 0;
+  if (!state.started && !state.finished) return 0;
 
-  return Math.min(
-    state.duration,
-    (Date.now() - state.startedAt) / 1000
-  );
+  return (Date.now() - state.startedAt) / 1000;
 }
 
 function updateStats() {
@@ -141,14 +139,13 @@ function updateStats() {
   }
 
   if ($("characterCount")) {
-    $("characterCount").textContent =
-      `${stats.typedCount}자`;
+    $("characterCount").textContent = `${stats.typedCount}자`;
   }
 
   if ($("progressBar")) {
-    const progress = state.started
-      ? Math.min(100, elapsed / state.duration * 100)
-      : 0;
+    const progress = state.duration === 0
+      ? 0
+      : Math.min(100, elapsed / state.duration * 100);
 
     $("progressBar").style.width = `${progress}%`;
   }
@@ -162,6 +159,15 @@ function updateStats() {
 
 function updateTimer() {
   if (!state.started || state.finished) return;
+
+  if (state.duration === 0) {
+    if ($("timeLeft")) {
+      $("timeLeft").textContent = "∞";
+    }
+
+    updateStats();
+    return;
+  }
 
   const remaining = Math.max(
     0,
@@ -199,14 +205,13 @@ function onTyping() {
 
   const typed = $("typingInput").value;
 
-  // 문장 길이만큼 입력하면 오타가 있어도 다음 문장으로 이동
+  // 오타가 있어도 문장 길이만큼 입력하면 다음 문장으로 이동
   if (typed.length >= state.sentence.length) {
     commitCurrentSentence();
     nextSentence();
     return;
   }
 
-  // 현재 입력 중인 글자 색상 표시
   const spans = $("textDisplay").children;
 
   for (let i = 0; i < spans.length; i++) {
@@ -232,7 +237,10 @@ function startGame() {
   state.started = true;
   state.finished = false;
   state.startedAt = Date.now();
-  state.deadline = state.startedAt + state.duration * 1000;
+
+  state.deadline = state.duration === 0
+    ? Infinity
+    : state.startedAt + state.duration * 1000;
 
   state.baseTyped = 0;
   state.baseCorrect = 0;
@@ -252,8 +260,12 @@ function startGame() {
     $("startButtonText").textContent = "진행 중";
   }
 
+  if ($("timeLeft")) {
+    $("timeLeft").textContent =
+      state.duration === 0 ? "∞" : state.duration;
+  }
+
   nextSentence();
-  $("typingInput").focus();
 
   clearInterval(state.timer);
   state.timer = setInterval(updateTimer, 100);
@@ -267,7 +279,6 @@ function finishGame() {
 
   clearInterval(state.timer);
 
-  // 마지막 문장의 미완성 입력도 결과에 포함
   commitCurrentSentence();
 
   $("typingInput").disabled = true;
@@ -275,7 +286,8 @@ function finishGame() {
   const result = updateStats();
 
   if ($("timeLeft")) {
-    $("timeLeft").textContent = "0";
+    $("timeLeft").textContent =
+      state.duration === 0 ? "완료" : "0";
   }
 
   if ($("gameStatus")) {
@@ -286,15 +298,27 @@ function finishGame() {
     $("startButtonText").textContent = "다시 시작";
   }
 
-  $("finalSpeed").textContent = Math.round(result.speed);
-  $("speedUnit").textContent =
-    state.language === "en" ? "WPM" : "CPM";
+  if ($("finalSpeed")) {
+    $("finalSpeed").textContent = Math.round(result.speed);
+  }
 
-  $("finalAccuracy").textContent =
-    `${result.accuracy.toFixed(1)}%`;
+  if ($("speedUnit")) {
+    $("speedUnit").textContent =
+      state.language === "en" ? "WPM" : "CPM";
+  }
 
-  $("finalCharacters").textContent = result.typedCount;
-  $("finalErrors").textContent = result.errorCount;
+  if ($("finalAccuracy")) {
+    $("finalAccuracy").textContent =
+      `${result.accuracy.toFixed(1)}%`;
+  }
+
+  if ($("finalCharacters")) {
+    $("finalCharacters").textContent = result.typedCount;
+  }
+
+  if ($("finalErrors")) {
+    $("finalErrors").textContent = result.errorCount;
+  }
 
   if ($("finalCompletion")) {
     $("finalCompletion").textContent =
@@ -349,7 +373,8 @@ function resetGame() {
   $("typingInput").value = "";
 
   if ($("timeLeft")) {
-    $("timeLeft").textContent = state.duration;
+    $("timeLeft").textContent =
+      state.duration === 0 ? "∞" : state.duration;
   }
 
   if ($("gameStatus")) {
@@ -368,8 +393,13 @@ function resetGame() {
   if ($("speed")) $("speed").textContent = "0";
   if ($("accuracy")) $("accuracy").textContent = "100%";
   if ($("errors")) $("errors").textContent = "0";
-  if ($("characterCount")) $("characterCount").textContent = "0자";
-  if ($("progressBar")) $("progressBar").style.width = "0%";
+  if ($("characterCount")) {
+    $("characterCount").textContent = "0자";
+  }
+
+  if ($("progressBar")) {
+    $("progressBar").style.width = "0%";
+  }
 
   loadBestRecord();
 }
@@ -410,7 +440,7 @@ function setupOptions() {
           button.dataset.value
         );
 
-        if (![15, 30, 60, 120].includes(value)) return;
+        if (![30, 60, 0].includes(value)) return;
 
         state.duration = value;
 
