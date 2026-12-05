@@ -200,17 +200,11 @@ function commitCurrentSentence() {
   state.baseErrors += typed.length - correct;
 }
 
+
 function onTyping() {
   if (!state.started || state.finished) return;
 
   const typed = $("typingInput").value;
-
-  // 오타가 있어도 문장 길이만큼 입력하면 다음 문장으로 이동
-  if (typed.length >= state.sentence.length) {
-    commitCurrentSentence();
-    nextSentence();
-    return;
-  }
 
   const spans = $("textDisplay").children;
 
@@ -229,7 +223,13 @@ function onTyping() {
   }
 
   updateStats();
+
+  // 문장 하나를 입력하면 바로 테스트 종료
+  if (typed.length >= state.sentence.length) {
+    finishGame();
+  }
 }
+
 
 function startGame() {
   if (state.started && !state.finished) return;
